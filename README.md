@@ -1,6 +1,7 @@
 # WasteWise - Smart Waste Management
 
 A web app to report and track waste complaints.
+Live demo: https://wastewise-hnjh.vercel.app/
 
 ## Features
 - Submit a waste report with location and category
