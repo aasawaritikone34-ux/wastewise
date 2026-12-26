@@ -1,0 +1,49 @@
+
+import { NextResponse, connection } from "next/server";
+import connectDB from "@/lib/mongodb";
+import Report from "@/models/Report";
+
+// Get all waste reports
+export async function GET() {
+  await connection();
+
+  try {
+    await connectDB();
+    const reports = await Report.find().sort({ createdAt: -1 });
+
+    return NextResponse.json({ success: true, reports });
+  } catch (error) {
+    console.error("GET reports error:", error);
+    return NextResponse.json(
+      { success: false, message: "Failed to fetch reports" },
+      { status: 500 }
+    );
+  }
+}
+
+// Add a new waste report
+export async function POST(request) {
+  try {
+    await connectDB();
+
+    const body = await request.json();
+    const { title, area, category } = body;
+
+    if (!title || !area || !category) {
+      return NextResponse.json(
+        { success: false, message: "Please fill all fields" },
+        { status: 400 }
+      );
+    }
+
+    const report = await Report.create({ title, area, category });
+
+    return NextResponse.json({ success: true, report }, { status: 201 });
+  } catch (error) {
+    console.error("POST report error:", error);
+    return NextResponse.json(
+      { success: false, message: "Failed to create report" },
+      { status: 500 }
+    );
+  }
+}
