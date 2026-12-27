@@ -5,6 +5,10 @@ import Report from "@/models/Report";
 // Change the status of one report
 export async function PATCH(request, { params }) {
   try {
+        const password = request.headers.get("x-admin-password");
+    if (!process.env.ADMIN_PASSWORD || password !== process.env.ADMIN_PASSWORD) {
+      return NextResponse.json({ success: false }, { status: 401 });
+    }
     await connectDB();
     const { id } = await params;
     const { status } = await request.json();

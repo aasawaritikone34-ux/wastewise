@@ -61,12 +61,19 @@ export default function Home() {
     setActive("Reports");
   }
 
-  async function updateStatus(id, status) {
+    async function updateStatus(id, status) {
+    const password = window.prompt("Enter admin password");
+    if (!password) return;
+
     const res = await fetch(`/api/reports/${id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-password": password,
+      },
       body: JSON.stringify({ status }),
     });
+    if (res.status === 401) return alert("Wrong password");
     if (!res.ok) return alert("Could not update status");
 
     setReports(old => old.map(x => (x.id === id ? { ...x, status } : x)));
