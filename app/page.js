@@ -7,6 +7,7 @@ import {
   Bell, Plus, CheckCircle, Clock, TrendingUp,
   Leaf, Menu, X, Camera
 } from "lucide-react";
+import WasteMap from "@/components/WasteMap";
 
 // Convert a database report into the shape the screen uses
 function toUi(r) {
@@ -307,7 +308,7 @@ export default function Home() {
             </section>
           )}
 
-          {active === "Map View" && (
+          {/* {active === "Map View" && (
             <section className="rounded-2xl border bg-white p-6">
               <h3 className="text-xl font-bold">Collection Areas</h3>
               <p className="mb-4 text-sm text-slate-500">Sample areas in Pune.</p>
@@ -323,8 +324,13 @@ export default function Home() {
                 ))}
               </div>
             </section>
+          )} */}
+          {active === "Map View" && (
+            <section className="rounded-2xl border bg-white p-6">
+              <h3 className="mb-4 text-xl font-bold">Collection Areas</h3>
+              <WasteMap reports={reports} />
+            </section>
           )}
-
           {active === "Workers" && (
             <section className="rounded-2xl border bg-white p-6">
               <h3 className="text-xl font-bold">Collection Workers</h3>
