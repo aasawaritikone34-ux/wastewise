@@ -26,10 +26,17 @@ export default function Home() {
   const [title, setTitle] = useState("");
   const [area, setArea] = useState("");
   const [category, setCategory] = useState("Mixed Waste");
+    const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("All");
 
   const pending = reports.filter(r => r.status === "Pending").length;
   const progress = reports.filter(r => r.status === "In Progress").length;
-  const resolved = reports.filter(r => r.status === "Resolved").length;
+    const resolved = reports.filter(r => r.status === "Resolved").length;
+
+  const shown = reports.filter(r =>
+    (filter === "All" || r.status === filter) &&
+    `${r.title} ${r.area} ${r.category}`.toLowerCase().includes(search.toLowerCase())
+  );
 
   // Load saved reports when the page opens
   useEffect(() => {
@@ -252,9 +259,29 @@ export default function Home() {
           {active === "Reports" && (
             <section className="rounded-2xl border bg-white p-6">
               <h3 className="mb-5 text-xl font-bold">All Waste Reports</h3>
+                            <div className="mb-5 flex flex-col gap-3 sm:flex-row">
+                <input
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Search by title, area or category"
+                  className="flex-1 rounded-xl border p-3"
+                />
+                <select
+                  aria-label="Filter by status"
+                  value={filter}
+                  onChange={e => setFilter(e.target.value)}
+                  className="rounded-xl border p-3"
+                >
+                  <option>All</option>
+                  <option>Pending</option>
+                  <option>In Progress</option>
+                  <option>Resolved</option>
+                </select>
+              </div>
+              {shown.length === 0 && <p className="text-slate-500">No reports found.</p>}
 
               <div className="space-y-4">
-                {reports.map(r => (
+                {shown.map(r => (
                   <div key={r.id} className="flex flex-col justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-center">
                     <div>
                       <p className="font-semibold">{r.title}</p>
