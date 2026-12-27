@@ -27,7 +27,14 @@ export async function POST(request) {
     await connectDB();
 
     const body = await request.json();
-    const { title, area, category } = body;
+        const { title, area, category, photo = "" } = body;
+
+    if (photo && (!photo.startsWith("data:image/jpeg;base64,") || photo.length > 500000)) {
+      return NextResponse.json(
+        { success: false, message: "Photo is invalid or too large" },
+        { status: 400 }
+      );
+    }
 
     if (!title || !area || !category) {
       return NextResponse.json(
@@ -36,7 +43,7 @@ export async function POST(request) {
       );
     }
 
-    const report = await Report.create({ title, area, category });
+       const report = await Report.create({ title, area, category, photo });
 
     return NextResponse.json({ success: true, report }, { status: 201 });
   } catch (error) {

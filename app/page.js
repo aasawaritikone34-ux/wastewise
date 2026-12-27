@@ -29,6 +29,7 @@ export default function Home() {
   const [category, setCategory] = useState("Mixed Waste");
     const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
+    const [photo, setPhoto] = useState("");
 
   const pending = reports.filter(r => r.status === "Pending").length;
   const progress = reports.filter(r => r.status === "In Progress").length;
@@ -49,7 +50,21 @@ export default function Home() {
       })
       .catch(() => alert("Could not load reports"));
   }, []);
-
+  async function choosePhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return setPhoto("");
+    try {
+      const img = await createImageBitmap(file);
+      const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      setPhoto(canvas.toDataURL("image/jpeg", 0.6));
+    } catch {
+      alert("Please choose a JPG or PNG image");
+    }
+  }
   async function submitReport(e) {
     e.preventDefault();
     if (!title.trim() || !area.trim()) return;
@@ -57,7 +72,7 @@ export default function Home() {
     const res = await fetch("/api/reports", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, area, category }),
+      body: JSON.stringify({ title, area, category, photo })
     });
     const data = await res.json();
     if (!data.success) return alert(data.message);
@@ -65,6 +80,7 @@ export default function Home() {
     setReports(old => [toUi(data.report), ...old]);
     setTitle("");
     setArea("");
+       setPhoto("");
     setShowForm(false);
     setActive("Reports");
   }
@@ -233,6 +249,7 @@ export default function Home() {
                         <div>
                           <p className="font-semibold">{r.title}</p>
                           <p className="mt-1 text-xs text-slate-500">{r.code} · {r.area} · {r.date}</p>
+                                                {r.photo && <img src={r.photo} alt={r.title} className="mt-3 h-32 rounded-lg" />}
                         </div>
                         <Status status={r.status}/>
                       </div>
@@ -397,9 +414,10 @@ export default function Home() {
               {["Mixed Waste", "Plastic", "Organic", "Paper", "Glass", "Metal", "E-Waste"].map(x => <option key={x}>{x}</option>)}
             </select>
 
-            <div className="mb-5 rounded-xl border border-dashed p-4 text-center text-sm text-slate-500">
+                        <div className="mb-5 rounded-xl border border-dashed p-4 text-center text-sm text-slate-500">
               <Camera className="mx-auto mb-2"/>
-              Photo upload will be added next.
+              <input type="file" accept="image/*" onChange={choosePhoto} />
+              {photo && <img src={photo} alt="Preview" className="mx-auto mt-3 h-32 rounded-lg" />}
             </div>
 
             <button className="w-full rounded-xl bg-green-700 py-3 font-semibold text-white">
