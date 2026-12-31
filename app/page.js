@@ -101,7 +101,19 @@ export default function Home() {
   }
 
   const updateStatus = (id, status) => updateReport(id, { status });
+  async function deleteReport(id) {
+    const password = window.prompt("Enter admin password to delete this report");
+    if (!password) return;
 
+    const res = await fetch(`/api/reports/${id}`, {
+      method: "DELETE",
+      headers: { "x-admin-password": password },
+    });
+    if (res.status === 401) return alert("Wrong password");
+    if (!res.ok) return alert("Could not delete report");
+
+    setReports(old => old.filter(x => x.id !== id));
+  }
   const nav = [
     { name: "Overview", icon: LayoutDashboard },
     { name: "Reports", icon: Trash2 },
@@ -317,7 +329,7 @@ export default function Home() {
 
                     <div className="flex items-center gap-3">
                       <Status status={r.status}/>
-                      <select
+                      <select        
                         aria-label="Update report status"
                         className="rounded-lg border p-2 text-sm"
                         value={r.status}
@@ -327,6 +339,13 @@ export default function Home() {
                         <option>In Progress</option>
                         <option>Resolved</option>
                       </select>
+                                            <button
+                        onClick={() => deleteReport(r.id)}
+                        aria-label="Delete report"
+                        className="rounded-lg border p-2 text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 size={16}/>
+                      </button>
                     </div>
                   </div>
                 ))}

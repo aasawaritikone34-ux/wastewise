@@ -31,4 +31,25 @@ export async function PATCH(request, { params }) {
     console.error("PATCH report error:", error);
     return NextResponse.json({ success: false }, { status: 500 });
   }
+
+}
+export async function DELETE(request, { params }) {
+  try {
+    const password = request.headers.get("x-admin-password");
+    if (!process.env.ADMIN_PASSWORD || password !== process.env.ADMIN_PASSWORD) {
+      return NextResponse.json({ success: false }, { status: 401 });
+    }
+
+    await connectDB();
+    const { id } = await params;
+    const report = await Report.findByIdAndDelete(id);
+    if (!report) {
+      return NextResponse.json({ success: false }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("DELETE report error:", error);
+    return NextResponse.json({ success: false }, { status: 500 });
+  }
 }
