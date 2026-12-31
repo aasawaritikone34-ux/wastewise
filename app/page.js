@@ -85,23 +85,22 @@ export default function Home() {
     setActive("Reports");
   }
 
-    async function updateStatus(id, status) {
+     async function updateReport(id, changes) {
     const password = window.prompt("Enter admin password");
     if (!password) return;
 
     const res = await fetch(`/api/reports/${id}`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-password": password,
-      },
-      body: JSON.stringify({ status }),
+      headers: { "Content-Type": "application/json", "x-admin-password": password },
+      body: JSON.stringify(changes),
     });
     if (res.status === 401) return alert("Wrong password");
-    if (!res.ok) return alert("Could not update status");
+    if (!res.ok) return alert("Could not update report");
 
-    setReports(old => old.map(x => (x.id === id ? { ...x, status } : x)));
+    setReports(old => old.map(x => (x.id === id ? { ...x, ...changes } : x)));
   }
+
+  const updateStatus = (id, status) => updateReport(id, { status });
 
   const nav = [
     { name: "Overview", icon: LayoutDashboard },
@@ -304,6 +303,16 @@ export default function Home() {
                     <div>
                       <p className="font-semibold">{r.title}</p>
                       <p className="text-sm text-slate-500">{r.code} · {r.category} · {r.area}</p>
+                                            <select
+                        aria-label="Assign worker"
+                        className="mt-2 rounded-lg border p-2 text-sm"
+                        value={r.assignedTo || ""}
+                        onChange={e => updateReport(r.id, { assignedTo: e.target.value })}
+                      >
+                        <option value="">Not assigned</option>
+                        <option>Rahul Patil</option>
+                        <option>Sneha Jadhav</option>
+                      </select>
                     </div>
 
                     <div className="flex items-center gap-3">
@@ -358,6 +367,9 @@ export default function Home() {
                     <p className="font-bold">{name}</p>
                     <p className="text-sm text-slate-500">
                       {i === 0 ? "Wakad" : "Hinjewadi"} collection zone
+                    </p>
+                                        <p className="mt-2 font-semibold text-green-700">
+                      {reports.filter(r => r.assignedTo === name && r.status !== "Resolved").length} open task(s)
                     </p>
                   </div>
                 ))}

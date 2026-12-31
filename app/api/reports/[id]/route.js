@@ -2,22 +2,26 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Report from "@/models/Report";
 
-// Change the status of one report
 export async function PATCH(request, { params }) {
   try {
-        const password = request.headers.get("x-admin-password");
+    const password = request.headers.get("x-admin-password");
     if (!process.env.ADMIN_PASSWORD || password !== process.env.ADMIN_PASSWORD) {
       return NextResponse.json({ success: false }, { status: 401 });
     }
+
     await connectDB();
     const { id } = await params;
-    const { status } = await request.json();
+    const { status, assignedTo } = await request.json();
+    const changes = {};
 
-    if (!["Pending", "In Progress", "Resolved"].includes(status)) {
+    if (["Pending", "In Progress", "Resolved"].includes(status)) changes.status = status;
+    if (["", "Rahul Patil", "Sneha Jadhav"].includes(assignedTo)) changes.assignedTo = assignedTo;
+
+    if (Object.keys(changes).length === 0) {
       return NextResponse.json({ success: false }, { status: 400 });
     }
 
-    const report = await Report.findByIdAndUpdate(id, { status });
+    const report = await Report.findByIdAndUpdate(id, changes);
     if (!report) {
       return NextResponse.json({ success: false }, { status: 404 });
     }

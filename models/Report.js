@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 const ReportSchema = new mongoose.Schema(
   {
         photo: { type: String, default: "" },
+            assignedTo: { type: String, default: "" },
     title: {
       type: String,
       required: true,
