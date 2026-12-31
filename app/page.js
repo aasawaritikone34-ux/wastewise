@@ -30,6 +30,7 @@ export default function Home() {
     const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
     const [photo, setPhoto] = useState("");
+      const [priority, setPriority] = useState("Medium");
 
   const pending = reports.filter(r => r.status === "Pending").length;
   const progress = reports.filter(r => r.status === "In Progress").length;
@@ -72,7 +73,7 @@ export default function Home() {
     const res = await fetch("/api/reports", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, area, category, photo })
+      body: JSON.stringify({ title, area, category, photo, priority })
     });
     const data = await res.json();
     if (!data.success) return alert(data.message);
@@ -81,6 +82,7 @@ export default function Home() {
     setTitle("");
     setArea("");
        setPhoto("");
+           setPriority("Medium");
     setShowForm(false);
     setActive("Reports");
   }
@@ -315,6 +317,9 @@ export default function Home() {
                     <div>
                       <p className="font-semibold">{r.title}</p>
                       <p className="text-sm text-slate-500">{r.code} · {r.category} · {r.area}</p>
+                                            <p className={`text-sm font-semibold ${r.priority === "High" ? "text-red-600" : "text-slate-500"}`}>
+                        Priority: {r.priority || "Medium"}
+                      </p>
                                             <select
                         aria-label="Assign worker"
                         className="mt-2 rounded-lg border p-2 text-sm"
@@ -443,6 +448,12 @@ export default function Home() {
             <label className="mb-2 block text-sm font-medium">Waste category</label>
             <select value={category} onChange={e => setCategory(e.target.value)} className="mb-5 w-full rounded-xl border p-3">
               {["Mixed Waste", "Plastic", "Organic", "Paper", "Glass", "Metal", "E-Waste"].map(x => <option key={x}>{x}</option>)}
+            </select>
+            <label className="mb-2 block text-sm font-medium">Priority</label>
+            <select value={priority} onChange={e => setPriority(e.target.value)} className="mb-5 w-full rounded-xl border p-3">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
             </select>
 
                         <div className="mb-5 rounded-xl border border-dashed p-4 text-center text-sm text-slate-500">

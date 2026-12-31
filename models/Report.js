@@ -5,6 +5,7 @@ const ReportSchema = new mongoose.Schema(
   {
         photo: { type: String, default: "" },
             assignedTo: { type: String, default: "" },
+                priority: { type: String, enum: ["Low", "Medium", "High"], default: "Medium" },
     title: {
       type: String,
       required: true,

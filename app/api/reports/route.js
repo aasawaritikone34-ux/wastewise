@@ -28,6 +28,7 @@ export async function POST(request) {
 
     const body = await request.json();
         const { title, area, category, photo = "" } = body;
+            const { priority = "Medium" } = body;
 
     if (photo && (!photo.startsWith("data:image/jpeg;base64,") || photo.length > 500000)) {
       return NextResponse.json(
@@ -43,7 +44,7 @@ export async function POST(request) {
       );
     }
 
-       const report = await Report.create({ title, area, category, photo });
+       const report = await Report.create({ title, area, category, photo, priority })
 
     return NextResponse.json({ success: true, report }, { status: 201 });
   } catch (error) {
