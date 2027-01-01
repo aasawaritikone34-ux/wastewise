@@ -116,6 +116,25 @@ export default function Home() {
 
     setReports(old => old.filter(x => x.id !== id));
   }
+    function downloadReports() {
+    const cell = value => {
+      let text = String(value ?? "");
+      if (/^[=+\-@]/.test(text)) text = "'" + text; // stops Excel running it as a formula
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const rows = [
+      ["ID", "Title", "Area", "Category", "Priority", "Status", "Worker", "Date"],
+      ...shown.map(r => [r.code, r.title, r.area, r.category, r.priority || "Medium", r.status, r.assignedTo, r.date]),
+    ];
+    const csv = rows.map(row => row.map(cell).join(",")).join("\n");
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv" }));
+    link.download = "wastewise-reports.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
   const nav = [
     { name: "Overview", icon: LayoutDashboard },
     { name: "Reports", icon: Trash2 },
@@ -290,6 +309,9 @@ export default function Home() {
           {active === "Reports" && (
             <section className="rounded-2xl border bg-white p-6">
               <h3 className="mb-5 text-xl font-bold">All Waste Reports</h3>
+                            <button onClick={downloadReports} className="mb-4 rounded-xl border px-4 py-2 text-sm font-semibold text-green-700">
+                Download CSV
+              </button>
                             <div className="mb-5 flex flex-col gap-3 sm:flex-row">
                 <input
                   value={search}
